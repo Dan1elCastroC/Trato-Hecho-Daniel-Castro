@@ -1,6 +1,9 @@
 package com.example.tratohecho.navigation
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,6 +43,7 @@ fun AppNavigation(viewModel: AppViewModel) {
     val clientes by viewModel.clientes.collectAsStateWithLifecycle()
     val cotizaciones by viewModel.cotizaciones.collectAsStateWithLifecycle()
     val indicadores by viewModel.indicadores.collectAsStateWithLifecycle()
+    val cargando by viewModel.cargando.collectAsStateWithLifecycle()
     val mensaje by viewModel.mensaje.collectAsStateWithLifecycle()
     val contexto = LocalContext.current
     LaunchedEffect(mensaje) {
@@ -54,6 +58,7 @@ fun AppNavigation(viewModel: AppViewModel) {
 
     Scaffold(
         topBar = {
+            Column {
             TopAppBar(
                 title = {
                     Text(
@@ -69,6 +74,8 @@ fun AppNavigation(viewModel: AppViewModel) {
                     }
                 }
             )
+            if (cargando) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
         }
     ) { innerPadding ->
         NavHost(
@@ -96,6 +103,7 @@ fun AppNavigation(viewModel: AppViewModel) {
             }
 
             composable(Screen.Clientes.route) {
+                LaunchedEffect(Unit) { viewModel.sincronizar() }
                 ClientesScreen(
                     clientes = clientes,
                     onNuevoCliente = { navController.navigate(Screen.NuevoCliente.route) },
@@ -120,6 +128,7 @@ fun AppNavigation(viewModel: AppViewModel) {
 
             composable(Screen.DetalleCliente.route) { entry ->
                 val clienteId = entry.arguments?.getString("clienteId")?.toLongOrNull() ?: 0L
+                LaunchedEffect(clienteId) { viewModel.sincronizar() }
                 val cliente = clientes.find { it.id == clienteId }
                 val cotizacionesCliente = cotizaciones.filter { it.clienteId == clienteId }
                 ClienteDetalleScreen(
@@ -186,6 +195,7 @@ fun AppNavigation(viewModel: AppViewModel) {
             }
 
             composable(Screen.Cotizaciones.route) {
+                LaunchedEffect(Unit) { viewModel.sincronizar() }
                 CotizacionesScreen(
                     cotizaciones = cotizaciones,
                     clientes = clientes,

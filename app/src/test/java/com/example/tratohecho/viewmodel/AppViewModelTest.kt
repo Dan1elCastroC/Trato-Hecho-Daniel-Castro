@@ -12,6 +12,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -125,5 +126,33 @@ class AppViewModelTest : StringSpec({
         vm.cambiarEstadoCotizacion(8, "Aceptada")
         coVerify { repo.cambiarEstadoCotizacion(8, "Aceptada") }
         vm.mensaje.value shouldBe "Estado actualizado a Aceptada"
+    }
+
+    "cargando es true mientras el microservicio responde y vuelve a false al terminar" {
+        val repo = repoSimulado()
+        val compuerta = CompletableDeferred<Unit>()
+        coEvery { repo.crearCliente(any()) } coAnswers { compuerta.await(); 1L }
+        val vm = AppViewModel(repo)
+        vm.cargando.value shouldBe false
+        vm.guardarCliente("Ana", "a@a.cl", "1") {}
+        vm.cargando.value shouldBe true
+        compuerta.complete(Unit)
+        vm.cargando.value shouldBe false
+    }
+
+    "cargando vuelve a false aunque el microservicio falle" {
+        val repo = repoSimulado()
+        coEvery { repo.eliminarCotizacion(any()) } throws java.io.IOException("apagado")
+        val vm = AppViewModel(repo)
+        vm.eliminarCotizacion(1)
+        vm.cargando.value shouldBe false
+        vm.mensaje.value.contains("microservicio") shouldBe true
+    }
+
+    "sincronizar llama al repositorio cada vez que se pide" {
+        val repo = repoSimulado()
+        val vm = AppViewModel(repo)
+        vm.sincronizar()
+        coVerify(exactly = 2) { repo.sincronizar() }
     }
 })

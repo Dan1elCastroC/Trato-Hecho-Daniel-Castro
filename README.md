@@ -17,7 +17,7 @@ Asignatura DSY1105 – Desarrollo de Aplicaciones Móviles (Duoc UC) · Evaluaci
 - **Cotizaciones**: varios productos/servicios por cotización, descuento, IVA, moneda, total calculado, cambio de estado (Enviada, Aceptada, Rechazada, Facturada) y eliminación.
 - **Visita**: foto con la cámara y ubicación GPS, actualizados en el microservicio.
 - **Indicadores económicos** (dólar y UF) desde la API externa mindicador.cl, con reintento si falla.
-- **Sincronización**: al abrir la app se baja el contenido del microservicio y se refresca Room.
+- **Sincronización**: cada lista (clientes, cotizaciones, ficha) se refresca desde el microservicio al entrar, con barra de carga mientras responde; Room queda como copia local.
 - Arquitectura MVVM: `ui/` (Compose) → `viewmodel/AppViewModel` → `data/TratoHechoRepository` → Retrofit (`data/remote/`) + Room (`data/`).
 
 ## 3. Endpoints
@@ -70,7 +70,7 @@ Requisitos: JDK 17, Android Studio, MySQL o MariaDB en `localhost:3306`.
 
 ### Pruebas y cobertura
 
-- App: `./gradlew :app:cobertura` → informe en `app/build/reports/jacoco/cobertura/html/index.html` (ViewModel, Repository, validadores y DTO: **86 % de líneas**). Pruebas con Kotest + MockK (repositorio y API simulados).
+- App: `./gradlew :app:cobertura` → informe en `app/build/reports/jacoco/cobertura/html/index.html` (ViewModel, Repository, validadores y DTO: **87 % de líneas**). Pruebas con Kotest + MockK (repositorio y API simulados).
 - Microservicio: `cd backend/tratohecho-api && ./gradlew test` → informe en `build/reports/jacoco/test/html/index.html` (**97 % de líneas**). Pruebas MockMvc con H2 en memoria.
 
 ## 5. APK firmado y .jks

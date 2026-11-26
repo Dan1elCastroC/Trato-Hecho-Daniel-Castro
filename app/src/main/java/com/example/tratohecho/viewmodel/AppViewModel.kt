@@ -41,6 +41,14 @@ class AppViewModel(private val repository: TratoHechoRepository) : ViewModel() {
         initialValue = emptyList()
     )
 
+    /** true mientras haya alguna llamada al microservicio en curso (barra de carga). */
+    private val _cargando = MutableStateFlow(false)
+    val cargando = _cargando.asStateFlow()
+    private var operacionesEnCurso = 0
+
+    private val _mensaje = MutableStateFlow("")
+    val mensaje = _mensaje.asStateFlow()
+
     private val _indicadores = MutableStateFlow<IndicadoresUiState>(IndicadoresUiState.Cargando)
     val indicadores = _indicadores.asStateFlow()
 
@@ -67,9 +75,6 @@ class AppViewModel(private val repository: TratoHechoRepository) : ViewModel() {
         }
     }
 
-    private val _mensaje = MutableStateFlow("")
-    val mensaje = _mensaje.asStateFlow()
-
     fun limpiarMensaje() {
         _mensaje.value = ""
     }
@@ -77,11 +82,16 @@ class AppViewModel(private val repository: TratoHechoRepository) : ViewModel() {
     /** Ejecuta una operacion contra el microservicio y avisa si falla (sin tumbar la app). */
     private fun ejecutar(exito: String, bloque: suspend () -> Unit) {
         viewModelScope.launch {
+            operacionesEnCurso++
+            _cargando.value = true
             try {
                 bloque()
                 if (exito.isNotBlank()) _mensaje.value = exito
             } catch (e: Exception) {
                 _mensaje.value = "No se pudo completar: revisa que el microservicio este encendido"
+            } finally {
+                operacionesEnCurso--
+                _cargando.value = operacionesEnCurso > 0
             }
         }
     }
