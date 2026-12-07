@@ -27,7 +27,7 @@ import com.example.tratohecho.model.ValidadorCampos
 import com.example.tratohecho.ui.components.CampoTexto
 
 @Composable
-fun LoginScreen(onLoginCorrecto: () -> Unit) {
+fun LoginScreen(onIngresar: (String, String) -> Unit) {
     var usuario by remember { mutableStateOf("") }
     var clave by remember { mutableStateOf("") }
 
@@ -86,7 +86,7 @@ fun LoginScreen(onLoginCorrecto: () -> Unit) {
             onClick = {
                 intentoIngresar = true
                 if (formularioValido) {
-                    onLoginCorrecto()
+                    onIngresar(usuario, clave)
                 }
             },
             modifier = Modifier.fillMaxWidth()

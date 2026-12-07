@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.tratohecho.data.AppDatabase
 import com.example.tratohecho.data.Cliente
+import com.example.tratohecho.data.remote.CatalogosDto
 import com.example.tratohecho.data.Cotizacion
 import com.example.tratohecho.data.TratoHechoRepository
 import kotlinx.coroutines.flow.SharingStarted
@@ -52,6 +53,10 @@ class AppViewModel(private val repository: TratoHechoRepository) : ViewModel() {
     private val _indicadores = MutableStateFlow<IndicadoresUiState>(IndicadoresUiState.Cargando)
     val indicadores = _indicadores.asStateFlow()
 
+    /** Listas de los combo box, traidas del microservicio. */
+    private val _catalogos = MutableStateFlow(CatalogosDto())
+    val catalogos = _catalogos.asStateFlow()
+
     init {
         sincronizar()
         cargarIndicadores()
@@ -96,7 +101,26 @@ class AppViewModel(private val repository: TratoHechoRepository) : ViewModel() {
         }
     }
 
-    fun sincronizar() = ejecutar("") { repository.sincronizar() }
+    fun iniciarSesion(usuario: String, clave: String, onCorrecto: () -> Unit) {
+        viewModelScope.launch {
+            operacionesEnCurso++
+            _cargando.value = true
+            try {
+                repository.iniciarSesion(usuario.trim(), clave)
+                onCorrecto()
+            } catch (e: Exception) {
+                _mensaje.value = "Inicio de sesion rechazado o microservicio apagado"
+            } finally {
+                operacionesEnCurso--
+                _cargando.value = operacionesEnCurso > 0
+            }
+        }
+    }
+
+    fun sincronizar() =ejecutar("") {
+        repository.sincronizar()
+        _catalogos.value = repository.obtenerCatalogos()
+    }
 
     fun guardarCliente(
         nombre: String,

@@ -45,6 +45,35 @@ class CotizacionController(private val service: CotizacionService) {
     fun eliminar(@PathVariable id: Long) = service.eliminar(id)
 }
 
+/** Listas de los combo box de la app (conceptos, monedas y estados): la app las pide aqui. */
+@RestController
+@RequestMapping("/api/catalogos")
+class CatalogoController {
+    @GetMapping
+    fun obtener() = mapOf(
+        "conceptos" to listOf(
+            "Producto", "Materiales", "Equipo", "Repuesto",
+            "Servicio", "Instalación", "Mantención", "Reparación", "Asesoría", "Transporte"
+        ),
+        "monedas" to listOf("CLP", "USD", "UF"),
+        "estados" to listOf("Borrador", "Enviada", "Aceptada", "Rechazada", "Facturada")
+    )
+}
+
+data class LoginRequest(val usuario: String = "", val clave: String = "")
+
+/** Inicio de sesion de demostracion: valida en el servidor (usuario >= 3 y clave >= 4 sin espacios). */
+@RestController
+@RequestMapping("/api/auth")
+class AuthController {
+    @PostMapping("/login")
+    fun login(@RequestBody r: LoginRequest): ResponseEntity<Map<String, Any>> {
+        val ok = r.usuario.trim().length >= 3 && r.clave.length >= 4 && r.clave.none { it.isWhitespace() }
+        return if (ok) ResponseEntity.ok(mapOf("usuario" to r.usuario.trim(), "mensaje" to "Sesion iniciada"))
+        else ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(mapOf("error" to "Credenciales invalidas"))
+    }
+}
+
 @RestControllerAdvice
 class ErrorHandler {
     @ExceptionHandler(MethodArgumentNotValidException::class)

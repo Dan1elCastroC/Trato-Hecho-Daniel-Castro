@@ -61,7 +61,9 @@ fun NuevaCotizacionScreen(
     cliente: Cliente?,
     indicadores: IndicadoresUiState,
     onReintentarIndicadores: () -> Unit,
-    onGuardar: (Cotizacion) -> Unit
+    onGuardar: (Cotizacion) -> Unit,
+    conceptos: List<String> = emptyList(),
+    monedas: List<String> = emptyList()
 ) {
     val lineas = remember { mutableStateListOf(LineaFormulario(id = 0L)) }
     var siguienteId by remember { mutableLongStateOf(1L) }
@@ -117,6 +119,7 @@ fun NuevaCotizacionScreen(
                             }
                         }
                         CampoProductoServicio(
+                            sugerencias = conceptos,
                             valor = linea.concepto,
                             onValorChange = { nuevo ->
                                 actualizarLinea(linea.id) { it.copy(concepto = nuevo, conceptoEditado = true) }
@@ -178,7 +181,7 @@ fun NuevaCotizacionScreen(
         )
         Text("Moneda")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("CLP", "USD", "UF").forEach { opcion ->
+            monedas.forEach { opcion ->
                 FilterChip(selected = moneda == opcion, onClick = { moneda = opcion }, label = { Text(opcion) })
             }
         }

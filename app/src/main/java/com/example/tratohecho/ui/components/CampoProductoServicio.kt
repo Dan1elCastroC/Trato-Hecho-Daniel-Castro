@@ -14,22 +14,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 
-private val sugerencias = listOf(
-    "Producto", "Materiales", "Equipo", "Repuesto",
-    "Servicio", "Instalación", "Mantención", "Reparación", "Asesoría", "Transporte"
-)
-
-/** Un campo editable con sugerencias desplegables, no limita la entrada libre. */
+/** Un campo editable con sugerencias desplegables (traidas de la API), no limita la entrada libre. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CampoProductoServicio(
+    sugerencias: List<String>,
     valor: String,
     onValorChange: (String) -> Unit,
     error: String?,
     modifier: Modifier = Modifier
 ) {
     var expandido by remember { mutableStateOf(false) }
-    val opciones = remember(valor) {
+    val opciones = remember(valor, sugerencias) {
         sugerencias.filter { valor.isBlank() || it.contains(valor, ignoreCase = true) }
     }
     ExposedDropdownMenuBox(

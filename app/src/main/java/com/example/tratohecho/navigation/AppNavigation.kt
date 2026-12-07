@@ -43,6 +43,7 @@ fun AppNavigation(viewModel: AppViewModel) {
     val clientes by viewModel.clientes.collectAsStateWithLifecycle()
     val cotizaciones by viewModel.cotizaciones.collectAsStateWithLifecycle()
     val indicadores by viewModel.indicadores.collectAsStateWithLifecycle()
+    val catalogos by viewModel.catalogos.collectAsStateWithLifecycle()
     val cargando by viewModel.cargando.collectAsStateWithLifecycle()
     val mensaje by viewModel.mensaje.collectAsStateWithLifecycle()
     val contexto = LocalContext.current
@@ -85,9 +86,11 @@ fun AppNavigation(viewModel: AppViewModel) {
         ) {
             composable(Screen.Login.route) {
                 LoginScreen(
-                    onLoginCorrecto = {
-                        navController.navigate(Screen.Home.route) {
-                            popUpTo(Screen.Login.route) { inclusive = true }
+                    onIngresar = { usuario, clave ->
+                        viewModel.iniciarSesion(usuario, clave) {
+                            navController.navigate(Screen.Home.route) {
+                                popUpTo(Screen.Login.route) { inclusive = true }
+                            }
                         }
                     }
                 )
@@ -168,6 +171,8 @@ fun AppNavigation(viewModel: AppViewModel) {
                     cliente = cliente,
                     indicadores = indicadores,
                     onReintentarIndicadores = viewModel::cargarIndicadores,
+                    conceptos = catalogos.conceptos,
+                    monedas = catalogos.monedas,
                     onGuardar = { cotizacion ->
                         viewModel.guardarCotizacion(cotizacion) { cotizacionId ->
                             navController.navigate(Screen.ResumenCotizacion.crearRuta(cotizacionId))
@@ -199,6 +204,7 @@ fun AppNavigation(viewModel: AppViewModel) {
                 CotizacionesScreen(
                     cotizaciones = cotizaciones,
                     clientes = clientes,
+                    estados = catalogos.estados,
                     onCambiarEstado = viewModel::cambiarEstadoCotizacion,
                     onEliminar = viewModel::eliminarCotizacion,
                     onVolverClientes = { navController.navigate(Screen.Clientes.route) }

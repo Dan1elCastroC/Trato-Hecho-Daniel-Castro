@@ -33,8 +33,18 @@ data class CotizacionDto(
     val total: Double? = null
 )
 
+/** Listas de los combo box, pedidas al microservicio. */
+data class CatalogosDto(
+    val conceptos: List<String> = emptyList(),
+    val monedas: List<String> = emptyList(),
+    val estados: List<String> = emptyList()
+)
+
 /** RetrofitService del microservicio propio (CRUD de clientes y cotizaciones). */
 interface TratoHechoApi {
+    @POST("api/auth/login") suspend fun login(@Body datos: Map<String, String>): Map<String, String>
+    @GET("api/catalogos") suspend fun obtenerCatalogos(): CatalogosDto
+
     @GET("api/clientes") suspend fun listarClientes(): List<ClienteDto>
     @GET("api/clientes/{id}") suspend fun obtenerCliente(@Path("id") id: Long): ClienteDto
     @POST("api/clientes") suspend fun crearCliente(@Body cliente: ClienteDto): ClienteDto

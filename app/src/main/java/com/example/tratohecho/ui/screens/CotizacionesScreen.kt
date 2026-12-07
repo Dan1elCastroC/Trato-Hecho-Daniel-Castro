@@ -2,6 +2,8 @@ package com.example.tratohecho.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,13 +26,15 @@ import com.example.tratohecho.data.obtenerLineas
 import com.example.tratohecho.ui.components.calcularTotal
 import com.example.tratohecho.ui.components.dinero
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CotizacionesScreen(
     cotizaciones: List<Cotizacion>,
     clientes: List<Cliente>,
     onCambiarEstado: (Long, String) -> Unit,
     onEliminar: (Long) -> Unit = {},
-    onVolverClientes: () -> Unit
+    onVolverClientes: () -> Unit,
+    estados: List<String> = emptyList()
 ) {
     Column(
         modifier = Modifier
@@ -54,8 +58,8 @@ fun CotizacionesScreen(
                         Text("Cliente: ${cliente?.nombre ?: "Sin cliente"}")
                         Text("Total: ${dinero(calcularTotal(cotizacion))} ${cotizacion.moneda}")
                         Text("Estado actual: ${cotizacion.estado}")
-                        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                            listOf("Enviada", "Aceptada", "Rechazada", "Facturada").forEach { estado ->
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                            estados.forEach { estado ->
                                 TextButton(onClick = { onCambiarEstado(cotizacion.id, estado) }) {
                                     Text(estado, style = MaterialTheme.typography.labelSmall)
                                 }

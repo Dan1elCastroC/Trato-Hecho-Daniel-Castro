@@ -111,6 +111,23 @@ class ApiCrudTest(
     }
 
     @Test
+    fun `catalogos de los combo box vienen de la api`() {
+        mvc.perform(get("/api/catalogos"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.monedas[0]").value("CLP"))
+            .andExpect(jsonPath("$.estados.length()").value(5))
+            .andExpect(jsonPath("$.conceptos.length()").value(10))
+    }
+
+    @Test
+    fun `login se valida en la api`() {
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("""{"usuario":"daniel","clave":"1234"}"""))
+            .andExpect(status().isOk)
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("""{"usuario":"da","clave":"1"}"""))
+            .andExpect(status().isUnauthorized)
+    }
+
+    @Test
     fun `calculo de total`() {
         val lineas = listOf(LineaCotizacion("x", 3, 100.0))
         assertEquals(300.0, cotizacionService.calcularTotal(lineas, 0.0, 0.0), 0.001)

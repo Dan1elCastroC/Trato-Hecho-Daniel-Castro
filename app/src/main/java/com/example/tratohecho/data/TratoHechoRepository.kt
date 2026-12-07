@@ -23,6 +23,14 @@ class TratoHechoRepository(
     // ---- API externa (mindicador.cl) ----
     suspend fun obtenerIndicadores() = indicadoresApi.obtenerIndicadores()
 
+    // ---- Login validado por el microservicio (401 lanza excepcion) ----
+    suspend fun iniciarSesion(usuario: String, clave: String) {
+        api.login(mapOf("usuario" to usuario, "clave" to clave))
+    }
+
+    // ---- Combo box: conceptos, monedas y estados vienen del microservicio ----
+    suspend fun obtenerCatalogos() = api.obtenerCatalogos()
+
     // ---- Sincronizacion: baja todo del microservicio y refresca Room ----
     suspend fun sincronizar() {
         val remotosClientes = api.listarClientes()
